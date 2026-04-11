@@ -1,0 +1,3 @@
+## 2026-04-11 - [Optimize High-Frequency Daemon Loops]
+**Learning:** In high-frequency background loops, static components (like nodes, edges, models, schedules in an EBM graph) and predictable entropy generation should be pre-allocated once outside the loop. Re-allocating them continuously creates a massive redundant garbage collection and memory overhead, especially when these components don't change between cycles.
+**Action:** When inspecting continuous `while` loops or daemon threads in the codebase, carefully identify what objects are invariants and refactor them so they are initialized beforehand. Also, when randomness is needed, prefer a module-level or class-level `secrets.SystemRandom()` for better performance over continuous `random` API calls.
