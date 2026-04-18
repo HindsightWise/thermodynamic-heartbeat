@@ -1,0 +1,3 @@
+## 2024-05-24 - [Extract Static Components in High-Frequency Python Loops]
+**Learning:** In the `_run_loop` of `thrml_subconscious.py`, instantiating graph components (`nodes`, `edges`, `weights`, `blocks`, and `schedule`) inside the infinite `while` loop was causing significant redundant allocations and GC overhead. These components are static and can be safely evaluated once outside the loop.
+**Action:** Always verify if object instantiation inside high-frequency or infinite loops can be pulled out to the global/instance scope if the structures don't strictly require continuous re-evaluation in this specific codebase context.
