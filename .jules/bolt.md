@@ -1,0 +1,3 @@
+## 2024-04-21 - [Extract Static JAX/Model Setup from Main Loop]
+**Learning:** Instantiating static graph structures, weights, free blocks, and sampling schedules inside a high-frequency daemon loop in `thrml_subconscious.py` incurs unnecessary overhead and redundant JAX array allocations.
+**Action:** Extract all static objects (nodes, edges, weights, beta, free_blocks, and schedule) to be initialized exactly once outside the `while not self._stop_event.is_set():` loop, then reuse them in each iteration, re-instantiating only the dynamic components (`biases`, `model`, `program`, `init_state`, `samples`).
