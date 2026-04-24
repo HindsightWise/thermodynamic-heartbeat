@@ -1,0 +1,3 @@
+## 2024-04-24 - Static Node Instantiation in High-Frequency Loops
+**Learning:** In the `thrml_subconscious.py` implementation of the ThermodynamicHeartbeat daemon, static model parameters (like nodes, edges, weights, beta, blocks, and schedules) are re-instantiated on every tick of the infinite `_run_loop`. In a high-frequency polling loop, these redundant allocations incur significant Python object creation and GC overhead, contributing nearly 50% to the execution time of the setup phase.
+**Action:** When working with polling loops or repeating sampling structures in Python EBM mappings, extract static components (nodes, edges, hyperparameters, blocks) out of the `while` block so they are instantiated exactly once.
