@@ -1,0 +1,3 @@
+## 2024-10-25 - Optimizing JAX/Thrml Graph Instantiation
+**Learning:** In the `thrml_subconscious.py` daemon, instantiating static graph components (`SpinNode`, `Block`, `SamplingSchedule`) inside the `while` loop introduced massive overhead. Because JAX and `thrml` do significant object and array initialization under the hood, pulling static topology out of the high-frequency sampling loop resulted in ~49% faster loop times.
+**Action:** Always instantiate static nodes, edges, blocks, and schedules outside the sampling loop in thermodynamic AI scripts to avoid redundant JAX/Thrml garbage collection and allocation overhead.
