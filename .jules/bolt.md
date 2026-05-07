@@ -1,0 +1,3 @@
+## 2024-05-07 - [Hoisting Loop Variables in JAX EBM Simulation]
+**Learning:** In the `thrml` JAX-based Ising EBM simulation, static structures like `SpinNode`, `Block`, and `SamplingSchedule` can be safely hoisted out of the sampling loop to save allocation overhead. However, `IsingSamplingProgram` cannot be hoisted because it tightly couples to the dynamically bound `IsingEBM` model, which depends on environmental biases calculated in the loop.
+**Action:** Always verify dependencies of complex objects before hoisting. If an object references a model that changes per iteration, leave it inside the loop and document why.
