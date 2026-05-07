@@ -77,28 +77,31 @@ class ThermodynamicHeartbeat:
     def _run_loop(self):
         print("\n⚛️  [THRML] Subconscious energy-based model online. Listening to RAW SYSTEM physical vectors...")
         
+        # Construct static graph components outside the high-frequency loop to save redundant allocation overhead
+        nodes = [SpinNode() for _ in range(5)]
+        edges = [(nodes[i], nodes[i+1]) for i in range(4)]
+        weights = jnp.ones((4,)) * 0.5  # Simple coupling
+        beta = jnp.array(1.0)
+
+        # 2-color setup for a 1D chain:
+        free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+        schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
+        sample_blocks = [Block(nodes)]
+
         while not self._stop_event.is_set():
-            # Construct graph
-            nodes = [SpinNode() for _ in range(5)]
-            edges = [(nodes[i], nodes[i+1]) for i in range(4)]
-            weights = jnp.ones((4,)) * 0.5  # Simple coupling
-            beta = jnp.array(1.0)
-            
             # Read environment into the biases
             biases = self._get_environmental_bias()
             model = IsingEBM(nodes, edges, biases, weights, beta)
             
-            # 2-color setup for a 1D chain:
-            free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+            # Program cannot be hoisted because it tightly couples to the dynamically bound model
             program = IsingSamplingProgram(model, free_blocks, clamped_blocks=[])
             
             key = jax.random.key(int(time.time()))
             k_init, k_samp = jax.random.split(key, 2)
             
             init_state = hinton_init(k_init, model, free_blocks, ())
-            schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
             
-            samples = sample_states(k_samp, program, schedule, init_state, [], [Block(nodes)])
+            samples = sample_states(k_samp, program, schedule, init_state, [], sample_blocks)
             
             # Extract final average spins to determine if we've settled in an anomalous state
             # states have shape (n_samples, n_nodes)
