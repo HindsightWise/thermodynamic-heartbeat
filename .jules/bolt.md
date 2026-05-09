@@ -1,0 +1,3 @@
+## 2024-05-18 - JAX PRNG and Static Overhead in Loops
+**Learning:** Seed functions using OS entropy like `time.time()` or `secrets.randbits()` inside a high-frequency loop cause significant CPU overhead due to repeated system calls. Additionally, re-instantiating static objects like structural nodes and sampling schedules inside the loop incurs heavy garbage collection in Python/JAX loops.
+**Action:** When using JAX in continuous loops, ALWAYS seed the PRNG once outside the loop using `secrets.randbits(32)`, and use `jax.random.split` on the existing key internally. Pre-allocate static nodes, edge weights, and schedule configurations outside the main model generation loop.
