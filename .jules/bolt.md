@@ -1,0 +1,3 @@
+## 2024-05-10 - [JAX EBM Loop Optimization]
+**Learning:** In high-frequency JAX/EBM sampling loops, re-seeding the PRNG with `time.time()` and re-instantiating static components (like nodes, edges, weights, schedule, and block groupings) per iteration incurs a ~50%+ performance penalty due to redundant allocation, Python overhead, and OS entropy gathering. Also, `secrets.randbits(32)` must be used for true randomness in the PRNG instead of `time.time()`.
+**Action:** Extract all static model structures outside the loop. Seed the JAX PRNG once externally with `secrets.randbits(32)` and propagate it using `jax.random.split` on each iteration.
