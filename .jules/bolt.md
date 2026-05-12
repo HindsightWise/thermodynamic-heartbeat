@@ -1,0 +1,3 @@
+## 2024-05-18 - Avoid JAX PRNG re-seeding and static allocation in high-frequency loops
+**Learning:** In the `ThermodynamicHeartbeat` loop, re-seeding the JAX PRNG directly inside the loop using OS-level entropy (`time.time()` or `secrets`) incurs significant performance overhead. Furthermore, `int(time.time())` risks duplicate keys if the loop iterates <1s, causing redundant duplicate samples. Pre-allocating static model components (nodes, edges, weights) avoids severe garbage collection thrashing in infinite sampling loops.
+**Action:** Always instantiate static components and the initial `jax.random.key` (using `secrets.randbits(32)`) once outside infinite/high-frequency loops, and use `jax.random.split` iteratively inside the loop for new keys.
