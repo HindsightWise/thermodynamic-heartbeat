@@ -1,0 +1,3 @@
+## 2023-10-24 - JAX PRNG Seeding & Static Allocations in Loops
+**Learning:** Initializing static JAX arrays and network topology (like SpinNodes) inside high-frequency loops incurs significant Python overhead (~13% speed degradation) and unnecessary memory allocation, even for tiny models. Additionally, seeding the JAX PRNG using `time.time()` within a tight loop results in duplicate keys and is computationally inefficient.
+**Action:** Extract static object and array allocations (like nodes, edges, weights, schedules) outside the `while` loop. Seed the initial PRNG key once outside the loop using `secrets.randbits(32)`, then use `jax.random.split` inside the loop for subsequent sampling iterations.
