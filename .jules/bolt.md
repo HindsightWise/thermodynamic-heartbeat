@@ -1,0 +1,4 @@
+
+## 2026-05-16 - JAX PRNG and Object Allocation Bottlenecks in Daemon Loops
+**Learning:** In high-frequency or infinite loops (e.g., daemon threads), seeding the JAX PRNG directly with `int(time.time())` not only incurs OS-level overhead but yields identical keys if iterations are faster than 1 second, causing duplicated JAX state sampling. Redundantly re-instantiating static `IsingEBM` parameters triggers unnecessary memory allocation and garbage collection. However, `IsingSamplingProgram` must be re-instantiated if it depends on a dynamic `IsingEBM` model inside the loop.
+**Action:** Always instantiate static variables (nodes, edges, weights, schedules) and generate an initial PRNG key via `secrets.randbits(32)` exactly once outside the loop. Inside the loop, only re-instantiate dependent components and efficiently generate subsequent keys using `jax.random.split(base_key)`.
