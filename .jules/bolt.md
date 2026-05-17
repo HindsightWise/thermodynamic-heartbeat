@@ -1,0 +1,3 @@
+## 2024-05-17 - [JAX PRNG Bottleneck & Duplicate Samples]
+**Learning:** Using `time.time()` to seed JAX PRNGs in high-frequency loops (<1s) causes duplicate samples. While `secrets.randbits()` fixes the duplication, calling it inside the loop introduces a massive OS syscall (`/urandom`) bottleneck. Additionally, 64-bit bounds cause OverflowErrors in some JAX array allocations on this architecture.
+**Action:** Seed JAX once using `secrets.randbits(32)` outside the loop, and rely strictly on `jax.random.split()` for entropy within high-frequency loops. Re-instantiate `IsingSamplingProgram` dynamically only when the `IsingEBM` biases change.
