@@ -1,0 +1,3 @@
+## 2025-02-14 - Move static objects and PRNG seeding out of the simulation loop
+**Learning:** Re-instantiating static graph components (nodes, edges, blocks, schedules) and re-seeding the JAX PRNG key (`jax.random.key(int(time.time()))`) on every iteration of a high-frequency continuous loop causes unnecessary allocation overhead and garbage collection pressure. Furthermore, using `int(time.time())` in fast loops yields identical PRNG keys if execution is faster than 1 second, causing duplicate samples.
+**Action:** Lift static component instantiation outside of continuous loops. Seed the PRNG once using `secrets.randbits(32)` outside the loop, and use `jax.random.split` inside the loop to propagate entropy safely and quickly without redundant OS-level entropy calls.
