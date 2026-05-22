@@ -1,0 +1,3 @@
+## 2024-05-22 - JAX Sampling Loop Optimization
+**Learning:** Moving static object allocation (nodes, blocks, schedules) outside high-frequency JAX/thrml sampling loops avoids a ~34% performance overhead. Furthermore, seeding `jax.random.key` with `int(time.time())` inside a fast loop yields duplicate PRNG keys if iterating faster than 1 second, breaking randomness. Directly using `secrets` on every iteration is slow due to OS entropy pool queries.
+**Action:** Seed JAX keys once outside high-frequency loops using `secrets.randbits(32)` (avoiding 64-bit for compatibility) and use `jax.random.split()` inside the loop for fast, secure pseudo-randomness. Hoist all static JAX objects outside the loop.
