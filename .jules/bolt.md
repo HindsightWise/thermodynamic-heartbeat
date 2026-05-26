@@ -1,0 +1,3 @@
+## 2026-05-26 - Invariant Graph Instantiation & PRNG Keys in JAX Loops
+**Learning:** In a high-frequency `thrml` (JAX) sampling loop, re-creating invariant graph structures (`SpinNode`, `edges`, `SamplingSchedule`) and re-seeding the PRNG key via `time.time()` on every iteration adds significant overhead. It is much faster to seed once outside the loop (using `secrets.randbits(32)`) and then use `jax.random.split` inside the loop.
+**Action:** Extract invariant JAX/thrml data structures (nodes, edges, weights, beta, blocks, schedule) out of continuous loops. Seed the PRNG once outside the loop and use `jax.random.split` inside the loop.
