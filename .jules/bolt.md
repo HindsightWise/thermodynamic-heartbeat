@@ -1,0 +1,3 @@
+## 2024-05-29 - JAX Static Graph & PRNG Optimization
+**Learning:** Instantiating static JAX array configurations (e.g. `nodes`, `edges`, `weights`, `SamplingSchedule`) and re-seeding the PRNG using `time.time()` inside the high-frequency thermodynamic `_run_loop` causes extreme performance overhead and repeated memory allocations. Using `secrets.randbits(64)` for PRNG seeds causes `OverflowError` on 32-bit bounds constraints.
+**Action:** Always extract invariant model definitions (`nodes`, `edges`, `weights`, `beta`, `free_blocks`, `schedule`) outside of continuous loops. Seed the initial key once outside the loop using `secrets.randbits(32)`, and use `jax.random.split` inside the loop for subsequent random sampling efficiently.
