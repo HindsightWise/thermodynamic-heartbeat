@@ -1,0 +1,3 @@
+## 2025-02-14 - Optimize JAX allocations in tight loops
+**Learning:** Re-instantiating invariant JAX graph components (nodes, edges, free_blocks, schedule) inside a tight while loop creates unnecessary overhead and memory allocation pressure. Additionally, repeatedly seeding the PRNG with time.time() is inefficient and can cause collision errors.
+**Action:** Always extract invariant model definitions outside continuous loops. Seed the PRNG once before the loop using secrets.randbits(32) for security/unpredictability, and use jax.random.split inside the loop to efficiently generate iteration-specific keys.
