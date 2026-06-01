@@ -1,0 +1,3 @@
+## 2025-02-18 - Hot Loop Invariant Component Allocation and PRNG Seeding
+**Learning:** Found significant performance overhead in JAX array allocations inside the main heartbeat loop. Invariant structural definitions (`nodes`, `edges`, `weights`) were being re-allocated every tick. Furthermore, constantly seeding JAX PRNGs via `time.time()` (or OS calls like `secrets`) inside hot loops causes excessive entropy request latency.
+**Action:** Extract all non-dynamic data structures and schedules to exist before loop evaluation. Seed initial JAX `key` once using `secrets.randbits(32)` outside the loop, then purely utilize `jax.random.split(key, 3)` inside the loop for much faster deterministic PRNG execution.
