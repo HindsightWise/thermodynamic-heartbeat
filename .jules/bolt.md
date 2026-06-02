@@ -1,0 +1,3 @@
+## 2025-02-18 - JAX Loop Optimization & Memory allocations
+**Learning:** Moving invariant JAX structures (nodes, edges, blocks) outside sampling loops drastically reduces overhead compared to redefining them per-iteration. Additionally, generating `jax.random.key()` from `time.time()` inside high-frequency loops causes performance hits and collisions. Using `secrets.randbits(32)` to generate a base key and `jax.random.split` inside the loop is significantly faster.
+**Action:** Always extract invariant tensors and models from JAX loops. Seed PRNGs outside the loop and split them dynamically inside.
