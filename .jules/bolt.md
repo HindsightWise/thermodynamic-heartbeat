@@ -1,0 +1,3 @@
+## 2024-05-24 - JAX Allocation and PRNG Seeding Overhead
+**Learning:** Re-instantiating invariant JAX object components (nodes, edges, weights, schedule) and repeatedly seeding the PRNG using `time.time()` or OS-level entropy (`secrets`) inside a high-frequency sampling loop introduces a significant performance bottleneck due to excessive memory allocations and OS context switches.
+**Action:** Hoist all invariant JAX components outside the loop. Seed the PRNG once outside the loop using `secrets.randbits(32)`, and rely on the much faster `jax.random.split` inside the loop to generate new keys efficiently.
