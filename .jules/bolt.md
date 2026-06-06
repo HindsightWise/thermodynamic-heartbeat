@@ -1,0 +1,3 @@
+## 2024-05-24 - Overcoming JAX PRNG and Object Allocation Overhead in High-Frequency Loops
+**Learning:** In a continuous loop running a JAX-based `thrml` model, re-seeding the PRNG using `jax.random.key(int(time.time()))` and re-instantiating invariant components (like `nodes`, `edges`, `weights`, `beta`, `free_blocks`, and `schedule`) incurs significant performance degradation.
+**Action:** Initialize the PRNG key once outside the loop using `secrets.randbits(32)` to ensure true randomness and avoid duplicates, then use `jax.random.split(key, 3)` within the loop. Move all invariant JAX model components outside the `while` loop. The model and program must still be instantiated inside the loop as they depend on the dynamic environmental biases.
