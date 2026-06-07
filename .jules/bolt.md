@@ -1,0 +1,3 @@
+## 2024-06-07 - Invariant EBM Allocations & PRNG Seeding
+**Learning:** The `ThermodynamicHeartbeat` loop suffered a performance penalty because invariant JAX model components (`nodes`, `edges`, `weights`, `beta`, `free_blocks`, `schedule`) were being redundantly instantiated on every sampling cycle. Additionally, re-seeding the PRNG with `jax.random.key(int(time.time()))` directly in the high-frequency loop adds significant system-call overhead compared to generating a single entropy seed outside the loop and using `jax.random.split` inside.
+**Action:** When designing high-frequency EBM sampling loops in Python, strictly hoist invariant network structures and PRNG entropy generation outside the while loop, using fast sub-key splitting inside the execution path.
