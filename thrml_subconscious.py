@@ -1,6 +1,7 @@
 import threading
 import time
 import os
+import secrets
 
 # JAX Apple Metal (GPU) backend is highly experimental and currently crashes on simple allocations.
 # Force CPU computation. The array matrices for this 5-node POC are tiny anyway.
@@ -77,26 +78,33 @@ class ThermodynamicHeartbeat:
     def _run_loop(self):
         print("\n⚛️  [THRML] Subconscious energy-based model online. Listening to RAW SYSTEM physical vectors...")
         
+        # PERFORMANCE OPTIMIZATION: Extract invariant JAX object instantiation out of the while loop.
+        # This prevents redundant allocations on every tick.
+        nodes = [SpinNode() for _ in range(5)]
+        edges = [(nodes[i], nodes[i+1]) for i in range(4)]
+        weights = jnp.ones((4,)) * 0.5  # Simple coupling
+        beta = jnp.array(1.0)
+
+        # 2-color setup for a 1D chain:
+        free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+        schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
+
+        # Seed the PRNG once securely outside the loop
+        key = jax.random.key(secrets.randbits(32))
+
         while not self._stop_event.is_set():
-            # Construct graph
-            nodes = [SpinNode() for _ in range(5)]
-            edges = [(nodes[i], nodes[i+1]) for i in range(4)]
-            weights = jnp.ones((4,)) * 0.5  # Simple coupling
-            beta = jnp.array(1.0)
+            # Use JAX's fast split for subkeys inside the loop
+            key, k_init, k_samp = jax.random.split(key, 3)
             
             # Read environment into the biases
             biases = self._get_environmental_bias()
-            model = IsingEBM(nodes, edges, biases, weights, beta)
             
-            # 2-color setup for a 1D chain:
-            free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+            # IsingSamplingProgram must be instantiated inside the loop because IsingEBM depends on
+            # dynamic environmental biases
+            model = IsingEBM(nodes, edges, biases, weights, beta)
             program = IsingSamplingProgram(model, free_blocks, clamped_blocks=[])
             
-            key = jax.random.key(int(time.time()))
-            k_init, k_samp = jax.random.split(key, 2)
-            
             init_state = hinton_init(k_init, model, free_blocks, ())
-            schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
             
             samples = sample_states(k_samp, program, schedule, init_state, [], [Block(nodes)])
             
@@ -150,7 +158,6 @@ class ThermodynamicHeartbeat:
                 self._idle_iterations = 0
                 time.sleep(60.0)
             else:
-
                 self._idle_iterations += 1
                 
             # Wait for next thermodynamic sampling cycle
