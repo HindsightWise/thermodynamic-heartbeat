@@ -1,0 +1,3 @@
+## 2026-06-08 - JAX Optimization in High-Frequency Loops
+**Learning:** Re-seeding JAX PRNG with `time.time()` directly inside a tight loop causes significant performance degradation. Additionally, recreating identical JAX components (like nodes, edges, weights, and `SamplingSchedule`) on every tick causes unnecessary redundant memory allocations in an environment where speed matters.
+**Action:** Extract invariant JAX component instantiations outside of `while` loops. Seed `jax.random.key` securely outside the loop using `secrets.randbits(32)`, and use `jax.random.split()` to generate subkeys on each tick.
