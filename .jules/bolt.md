@@ -1,0 +1,3 @@
+## 2024-05-18 - JAX Invariant Allocation and PRNG Splitting overhead
+**Learning:** In this codebase's architecture (`thrml_subconscious.py`), high-frequency JAX sampling loops suffer severe performance degradation if invariant model components (like `nodes`, `edges`, `free_blocks`, `schedule`) are repeatedly re-instantiated, or if the PRNG is re-seeded directly using `time.time()` instead of `jax.random.split()`. Re-instantiation adds major garbage collection/allocation latency in Equinox/JAX.
+**Action:** Always extract invariant JAX arrays, structures, and schedules outside of recurrent sampling loops, and always use `jax.random.split()` for deterministic, fast PRNG key generation in tight loops.
