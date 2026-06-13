@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimizing JAX Allocations and PRNG in High-Frequency Loops
+**Learning:** Re-seeding JAX PRNG with `time.time()` inside high-frequency loops introduces duplicate keys and overhead. Furthermore, invariant JAX model components (like `nodes`, `edges`, `weights`) shouldn't be repeatedly instantiated within a tight loop, as memory allocations become redundant.
+**Action:** Always extract invariant model definitions outside continuous loops. For PRNG, seed the initial key once outside the loop using `secrets.randbits(32)` (not `secrets.randbits(64)` which causes `OverflowError` in some 32-bit bound constraints), and use `jax.random.split` inside the loop to securely and efficiently generate subsequent keys.
