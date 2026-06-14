@@ -1,0 +1,3 @@
+## 2025-02-26 - JAX Allocations and PRNG Seeding in High-Frequency Loops
+**Learning:** In high-frequency loops (like `_run_loop`), re-allocating static JAX model components (nodes, edges, weights, schedules) and re-seeding the PRNG using `time.time()` or `secrets.randbits` every iteration causes significant performance degradation due to redundant memory allocations and expensive OS calls for true entropy.
+**Action:** Instantiate invariant JAX components outside the loop. Seed the initial key once outside the loop (e.g., using `secrets.randbits(32)`) and use `jax.random.split` inside the loop to generate subsequent keys efficiently.
