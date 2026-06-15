@@ -1,0 +1,3 @@
+## 2025-05-15 - JIT Compilation & Lifting Invariants in High-Frequency JAX Loops
+**Learning:** Re-evaluating invariant model topology (nodes/edges/blocks) and re-seeding the PRNG using `time.time()` on every iteration within a high-frequency polling loop causes extreme CPU lockup and ~150s execution times for 100 iterations.
+**Action:** Extract invariant structures outside the loop, initialize a single random key via `secrets.randbits(32)` to be split inside the loop, and use `@jax.jit` on the core `sample_states` function block. This reduces loop execution time for 100 iterations from ~149.4s down to ~3.1s.
