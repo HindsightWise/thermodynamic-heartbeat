@@ -1,0 +1,3 @@
+## 2026-06-16 - [JAX Optimization in High-Frequency Loops]
+**Learning:** Initializing PRNG keys via 'time.time()' and constructing JAX programs within a fast, continuous Python loop incurs massive compilation and allocation overhead.
+**Action:** Pre-compute graph structure invariables outside the loop, initialize PRNG keys securely but once via 'secrets', use 'jax.random.split' inside the loop for new key generation, and tightly encapsulate the mathematical computation in a '@jax.jit' compiled function.
