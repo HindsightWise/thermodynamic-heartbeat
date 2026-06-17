@@ -1,0 +1,3 @@
+## 2024-05-15 - JAX JIT Compilation and Loop Optimization
+**Learning:** In high-frequency loops using JAX, uncompiled operations and re-instantiation of invariant model components (like `IsingEBM` and `IsingSamplingProgram`) cause massive performance bottlenecks. Furthermore, re-seeding `jax.random.key` on every iteration using `time.time()` incurs unnecessary overhead.
+**Action:** Always encapsulate core JAX computational steps inside a `@jax.jit` compiled function, instantiate invariant model components outside the loop, and seed the PRNG once outside the loop, using `jax.random.split` inside the loop to generate efficient subsequent keys.
