@@ -1,0 +1,3 @@
+## 2025-02-18 - [JIT Compilation and PRNG split in JAX]
+**Learning:** For optimal JAX performance in high-frequency loops (e.g., thrml_subconscious.py), core computational steps must be encapsulated inside a @jax.jit compiled function to prevent uncompiled operation overhead. Furthermore, seeding PRNG using secrets.randbits(32) on every iteration degrades performance; instead, seed once outside the loop and use jax.random.split inside.
+**Action:** Always extract invariant JAX model components outside continuous loops and encapsulate model instantiation and sampling in a @jax.jit compiled function. Manage PRNG keys by splitting them to retain a distinct key for subsequent iterations.
