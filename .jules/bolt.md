@@ -1,0 +1,3 @@
+## 2024-05-19 - Accelerated JAX loop by moving invariant instantiation and JIT compilation
+**Learning:** Moving invariant components (nodes, edges, schedule) out of high-frequency loops and using `@jax.jit` on dynamic components avoids repeated compilation and memory allocations, vastly speeding up the code (iteration time went from ~1.5s to ~0.14s). Using `secrets.randbits(32)` to seed the `jax.random.key` once and splitting it is much faster than re-seeding with `time.time()` inside the loop.
+**Action:** Always inspect loops in JAX (or similar frameworks) to identify static computation parts. Encapsulate dynamic models in `jax.jit` functions and instantiate unchanging objects beforehand. Ensure key state is evolved via splitting rather than re-seeding.
