@@ -1,0 +1,3 @@
+## 2024-05-24 - JAX Performance Bottlenecks in High-Frequency Loops
+**Learning:** Failing to separate invariant structural components and failing to `@jax.jit` compile the `IsingEBM` sampling process inside high-frequency evaluation loops leads to significant uncompiled operational overhead. Re-seeding the PRNG directly with `time.time()` on every iteration is also a performance degradation; it is better to seed once and use `jax.random.split`.
+**Action:** Always encapsulate core computational steps inside a `@jax.jit` compiled function and instantiate invariant model components outside the continuous loop. Use `jax.random.split` to generate subsequent keys efficiently.
