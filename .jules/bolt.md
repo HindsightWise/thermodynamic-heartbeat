@@ -1,0 +1,3 @@
+## 2024-05-18 - High-Frequency JAX Loop Overheads
+**Learning:** JAX model components (e.g., IsingEBM) and sampling programs uncompiled inside a high-frequency daemon loop cause massive overhead due to repeated instantiations. Furthermore, seeding PRNG keys with `secrets` or `time` on every tick creates a massive OS-call penalty.
+**Action:** Move invariant PyTree components outside the loop. Use `@jax.jit` for core model instantiation and sampling. Seed initial JAX PRNG once with `secrets.randbits(32)`, then `split(key, 3)` within the loop to maintain high performance without duplicating entropy seeds.
