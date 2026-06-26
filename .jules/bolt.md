@@ -1,0 +1,3 @@
+## 2023-10-25 - [JIT Compilation for Equinox PyTrees in High-Frequency Loops]
+**Learning:** In the `thrml` library, models like `IsingEBM` and `IsingSamplingProgram` are built as Equinox modules (PyTrees). This architecture allows them to be safely instantiated and passed inside `@jax.jit` decorated functions without causing uncompiled operation overhead. Re-seeding PRNG with `time.time()` on every iteration also incurs massive overhead.
+**Action:** Extract invariant JAX components outside of loops, encapsulate core sampling steps in a `@jax.jit` function, and seed PRNG once outside the loop (using `secrets.randbits(32)`), splitting it inside the loop to maintain efficiency.
