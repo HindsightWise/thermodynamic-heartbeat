@@ -1,0 +1,3 @@
+## 2025-02-26 - JAX JIT Compilation for High-Frequency Sampling Loops
+**Learning:** In a high-frequency sampling loop (like the heartbeat daemon), instantiating `IsingEBM`, `hinton_init`, and running `sample_states` without `@jax.jit` causes massive uncompiled operation overhead. Also, recreating invariant JAX model components (nodes, edges, schedule) and re-seeding PRNG inside the loop degrades performance significantly.
+**Action:** Extract invariant instantiations outside the loop. Use `secrets.randbits(32)` to seed the PRNG once outside the loop and use `jax.random.split(key, 3)` inside. Encapsulate the EBM instantiation, initialization, and sampling into a `@jax.jit` decorated function.
