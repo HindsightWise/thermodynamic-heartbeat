@@ -1,0 +1,3 @@
+## 2025-07-01 - Optimizing JAX high-frequency loops
+**Learning:** In `thrml_subconscious.py`, instantiating PyTree modules (like `IsingEBM`) inside a high-frequency Python `while` loop without `@jax.jit` causes massive uncompiled operation overhead. Additionally, generating PRNG keys inside the loop with `time.time()` or system calls degrades performance and risks duplicate keys.
+**Action:** Encapsulate core JAX logic inside `@jax.jit` compiled functions, hoist invariant graph definitions outside the loop, and use `jax.random.split(key, n)` to derive subsequent keys efficiently inside the loop.
