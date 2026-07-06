@@ -1,0 +1,3 @@
+## 2025-01-20 - JIT Compiling In-Loop PyTrees
+**Learning:** In high-frequency `_run_loop` daemons using JAX, instantiating `thrml` PyTree components (`IsingEBM`, `IsingSamplingProgram`) on every iteration incurs severe uncompiled operation overhead. However, they can be safely instantiated inside a `@jax.jit` decorated closure inside the loop, drastically improving speed, as long as structural dependencies (nodes/edges) are hoisted outside.
+**Action:** Always encapsulate core mathematical/sampling steps into an inner `@jax.jit` function when dealing with dynamic inputs in a JAX loop, and seed PRNGs securely once outside using `secrets.randbits(32)` instead of re-seeding with `time.time()` inside.
