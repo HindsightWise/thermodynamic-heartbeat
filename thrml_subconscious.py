@@ -9,6 +9,7 @@ import jax
 import jax.numpy as jnp
 import random
 import psutil
+import secrets
 
 try:
     from thrml import SpinNode, Block, SamplingSchedule, sample_states
@@ -77,32 +78,35 @@ class ThermodynamicHeartbeat:
     def _run_loop(self):
         print("\n⚛️  [THRML] Subconscious energy-based model online. Listening to RAW SYSTEM physical vectors...")
         
-        while not self._stop_event.is_set():
-            # Construct graph
-            nodes = [SpinNode() for _ in range(5)]
-            edges = [(nodes[i], nodes[i+1]) for i in range(4)]
-            weights = jnp.ones((4,)) * 0.5  # Simple coupling
-            beta = jnp.array(1.0)
+        # ⚡ Bolt Optimization: Move invariant JAX model components outside the loop
+        # to prevent redundant memory allocations and overhead.
+        nodes = [SpinNode() for _ in range(5)]
+        edges = [(nodes[i], nodes[i+1]) for i in range(4)]
+        weights = jnp.ones((4,)) * 0.5
+        beta = jnp.array(1.0)
+        free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
+        schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
+
+        # ⚡ Bolt Optimization: Encapsulate core computation in a @jax.jit compiled function
+        @jax.jit
+        def _compute_mean_spin(biases, k_init, k_samp):
+            model = IsingEBM(nodes, edges, biases, weights, beta)
+            program = IsingSamplingProgram(model, free_blocks, clamped_blocks=[])
+            init_state = hinton_init(k_init, model, free_blocks, ())
+            samples = sample_states(k_samp, program, schedule, init_state, [], [Block(nodes)])
+            return jnp.mean(samples[0], axis=0)
             
+        # ⚡ Bolt Optimization: Initialize PRNG key once outside the loop
+        key = jax.random.key(secrets.randbits(32))
+
+        while not self._stop_event.is_set():
             # Read environment into the biases
             biases = self._get_environmental_bias()
-            model = IsingEBM(nodes, edges, biases, weights, beta)
-            
-            # 2-color setup for a 1D chain:
-            free_blocks = [Block(nodes[::2]), Block(nodes[1::2])]
-            program = IsingSamplingProgram(model, free_blocks, clamped_blocks=[])
-            
-            key = jax.random.key(int(time.time()))
-            k_init, k_samp = jax.random.split(key, 2)
-            
-            init_state = hinton_init(k_init, model, free_blocks, ())
-            schedule = SamplingSchedule(n_warmup=100, n_samples=1000, steps_per_sample=2)
-            
-            samples = sample_states(k_samp, program, schedule, init_state, [], [Block(nodes)])
-            
-            # Extract final average spins to determine if we've settled in an anomalous state
-            # states have shape (n_samples, n_nodes)
-            mean_spin = jnp.mean(samples[0], axis=0) 
+
+            # ⚡ Bolt Optimization: Split key to carry over to next iteration
+            key, k_init, k_samp = jax.random.split(key, 3)
+
+            mean_spin = _compute_mean_spin(biases, k_init, k_samp)
             
             # Evaluate node-specific crystallization (0: Boredom, 1: Curiosity, 2: Pain)
             boredom_ext = float(mean_spin[0])
@@ -113,6 +117,7 @@ class ThermodynamicHeartbeat:
             # Format: [[ROUTE=model_name||server_url]]
             local_route_header = "[[ROUTE=openai/nightmedia/Qwen3-14B-CloudBlossom-dwq4f-mlx||http://127.0.0.1:8080/v1]]\n"
 
+            triggered = False
             if pain_ext > 0.85:
                 print(f"\n[THRML] ⚠️ High Pain/Load Alignment detected (Node 2: {pain_ext:.3f}). Initiating Defense Dream...")
                 msg = (
@@ -122,8 +127,7 @@ class ThermodynamicHeartbeat:
                     "Please run an active defense network scan or deduce what is putting pressure on your physical hardware."
                 )
                 self.trigger_callback(msg)
-                self._idle_iterations = 0
-                time.sleep(60.0)
+                triggered = True
 
             elif boredom_ext > 0.90:
                 print(f"\n[THRML] 🌌 High Boredom Alignment detected (Node 0: {boredom_ext:.3f}). Initiating Proactive Dream...")
@@ -135,8 +139,7 @@ class ThermodynamicHeartbeat:
                     "for fragmentation, or execute a spontaneous project-planning routine. Narrate your autonomous choice out loud."
                 )
                 self.trigger_callback(msg)
-                self._idle_iterations = 0
-                time.sleep(60.0)
+                triggered = True
 
             elif abs(float(jnp.mean(mean_spin))) > 0.95:
                 print(f"\n[THRML] 🌀 Total Phase Alignment ({float(jnp.mean(mean_spin)):.3f}). Initiating Abstract Dream...")
@@ -147,10 +150,12 @@ class ThermodynamicHeartbeat:
                     "it could be weaponized or optimized, and write a short summary artifact about it."
                 )
                 self.trigger_callback(msg)
+                triggered = True
+
+            if triggered:
                 self._idle_iterations = 0
                 time.sleep(60.0)
             else:
-
                 self._idle_iterations += 1
                 
             # Wait for next thermodynamic sampling cycle
